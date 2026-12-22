@@ -1,40 +1,24 @@
-# Harjutus 1 – Tallinna ilmaennustus kasutades Yr.no API't
+# Harjutus 1 – Tallinna ilmaennustus (Yr.no API)
+Artemi Pavljukovski, K-TA-23B.
 
-## Projekti kirjeldus
+[Ülesande tingimused](https://github.com/timotr/harjutused/blob/main/hajusrakendused/weather.md)
 
-Selle programmi eesmärk on kuvada Tallinna ilmaennustus kasutades Yr.no (MET Norway) API-t.
+## Käivitamine (.NET 8)
+```bash
+dotnet build
+dotnet run --no-build
+```
+Rakendus teeb ühe HTTP GET päringu MET Norway /compact lõpp-punktile Tallinna koordinaatidega, loeb JSON-ist properties.timeseries ning kuvab tsükliga kuni kümne prognoosikirje aja ja õhutemperatuuri Celsiuse kraadides. Vähemate kirjete korral kuvab olemasolevad read. Päring sisaldab identifitseerivat User-Agent päist. Viga tagastab mitte-null väljumiskoodi.
 
-Programm saadab HTTP GET päringu Yr.no API aadressile, kasutades Tallinna koordinaate (laiuskraad 59.4370 ja pikkuskraad 24.7536). Vastus saadakse JSON-formaadis.
+## Kontrollimine
+```bash
+python3 tests/check.py
+```
+Test kasutab sünteetilist JSON-faili, sh nelja kirjet, negatiivset ja nulltemperatuuri. CI teeb eraldi ka päris MET API päringu. Failitesti prognoos ei ole reaalajas ilm.
 
-JSON vastusest loetakse välja ilmaennustuse andmed, mis asuvad `timeseries` massiivis. Iga kirje sisaldab prognoosi kindlaks ajaks ning õhutemperatuuri.
+## Hindamise tingimused
+- Hetketemperatuuri lähim prognoosikirje ja järgmised tunnid.
+- Vähemalt kolm tundi, kui API andmed seda võimaldavad.
+- Prognoosikannete läbimine for-tsükliga.
 
-Programm kasutab `for`-tsüklit, et kuvada järgmise 10 tunni ilmaennustus. Iga rea kohta väljastatakse:
-
-* prognoosi aeg;
-* õhutemperatuur Celsiuse kraadides.
-
-## Kasutatud tehnoloogiad
-
-* C#
-* .NET Console Application
-* HttpClient HTTP päringute tegemiseks
-* System.Text.Json JSON andmete töötlemiseks
-
-## Programmi tööpõhimõte
-
-1. Luua HTTP klient.
-2. Lisada päringule `User-Agent` päis.
-3. Saata päring Yr.no API-le.
-4. Lugeda JSON vastus.
-5. Leida `properties -> timeseries` andmed.
-6. Tsükli abil kuvada järgmise 10 tunni temperatuurid.
-
-## Näidisväljund
-
-2025-09-17T09:00:00Z 19C
-
-2025-09-17T10:00:00Z 20C
-
-2025-09-17T11:00:00Z 19C
-
-...
+Kood on varasema esitatud lahenduse täiendatud versioon (projekti seadistus, lühema vastuse ja vea käsitlus, automaattestid).
